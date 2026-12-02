@@ -18,6 +18,12 @@ are scattered over several folders and easy to forget. VeroMemo shows them all i
 list beside the chat, so you can read what Claude remembers and ask it to fix or forget
 a note.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/GomelHawk/VeroMemo/main/assets/promo.png"
+       alt="VeroMemo at work in Claude Code"
+       width="840">
+</p>
+
 ## What you get
 
 - **One list.** Every memory file of this conversation, grouped by where it comes from,
