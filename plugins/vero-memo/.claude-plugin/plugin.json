@@ -1,0 +1,20 @@
+{
+  "name": "vero-memo",
+  "displayName": "VeroMemo",
+  "description": "Mind the memory. See the memory files Claude Code loaded and the notes it reads on demand, and ask Claude to update or remove one.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dmitry Koshelenko",
+    "url": "https://github.com/GomelHawk"
+  },
+  "homepage": "https://github.com/GomelHawk/VeroMemo",
+  "repository": "https://github.com/GomelHawk/VeroMemo",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "claude-md",
+    "notes",
+    "context"
+  ],
+  "types": "./types/index.d.ts"
+}
