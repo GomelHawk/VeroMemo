@@ -15,10 +15,10 @@ is *Mind the memory.*
   what it is and why it should change, then wait for a yes. Noticing a problem while
   doing something else is a reason to report it, not a licence to fix it. Approval for
   one change never extends to the next thing you notice.
-- **Never commit.** Do not run `git commit`, `git push`, `git tag`, `git rebase` or
-  anything else that writes history - not even when the work is finished, the tree is
-  clean and the change is obviously correct. Editing files and staging them is fine;
-  creating a commit is the repo owner's call, always.
+- **Never stage or commit.** Do not run `git add`, `git commit`, `git push`, `git tag`,
+  `git rebase` or anything else that writes the index or history - not even when the work
+  is finished and the change is obviously correct. Editing files is fine; staging and
+  committing are the repo owner's call, always.
 - **Finish with a really short commit description.** When an implementation is done, hand
   back a one-line commit message for the owner to use. One line, no body, no explanation
   wrapped around it.
@@ -377,7 +377,7 @@ without a reply.
 
 ### 5. Hand back - never execute
 
-No commit, no push, no tag. Stage the edits and hand the owner:
+No commit, no push, no tag. Leave the edits unstaged and hand the owner:
 
 1. The one-line commit message.
 2. **Release notes** for the GitHub Release body: the changelog entry as a standalone
