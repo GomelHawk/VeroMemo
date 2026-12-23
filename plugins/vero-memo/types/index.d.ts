@@ -14,13 +14,15 @@ export type View = {
 // The pane, for this conversation only: what the filter holds, which note is open (by
 // its path; one at a time) and whether its whole text shows, the request waiting for
 // "Replace your draft?" (which one, what it names, and the file and group it was drawn
-// for; its sentence is made when it is filled), and a counter that a reading bumps so the files are read again
+// for; its sentence is made when it is filled), the audit waiting for the same question,
+// and a counter that a reading bumps so the files are read again
 // (on open, on reload, after a finished turn while the pane is open, after a /clear).
 export type Pane = {
   filter: string
   expanded?: string
   isFull?: boolean
   confirming?: { what: 'update' | 'remove'; name: string; base: string; path?: string; group?: string; isTwin?: boolean; file: string; label: string }
+  confirmingAudit?: 'instructions' | 'notes'
   loads: number
 }
 

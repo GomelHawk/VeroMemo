@@ -328,6 +328,53 @@ for (const surface of ['terminal', 'desktop'] as const) {
       expect(seen.filled).toEqual([`Remove the memory note "Alpha note" (${ALPHA_PATH}) and its line in MEMORY.md.`])
     })
 
+    test('the audit buttons: last, under reload; each fills its fixed text and the pane closes', async ($, on) => {
+      const seen = fakeWorld(on)
+      await start($, surface)
+      const pane = await opened($, surface)
+      expect((await buttons(pane)).slice(-3)).toEqual(['vero-memo-reload', 'vero-memo-audit-instructions', 'vero-memo-audit-notes'])
+      await press($, 'vero-memo-audit-instructions')
+      expect(seen.closed).toEqual(['vero-memo'])
+      await run($)
+      await press($, 'vero-memo-audit-notes')
+      expect(seen.filled).toEqual([
+        '/claude-api prompt-audit',
+        'Review the auto-memory notes for this project: find outdated, duplicate or contradictory ones, and notes missing from MEMORY.md. Show me the list and change nothing until I approve.',
+      ])
+    })
+
+    test('no notes: only the instructions audit; a filter that hides the notes keeps both', async ($, on) => {
+      const world: World = { folders: { [MEMDIR]: [{ name: 'MEMORY.md' }] } }
+      fakeWorld(on, world)
+      await start($, surface)
+      const pane = await opened($, surface)
+      expect(await buttons(pane)).toContain('vero-memo-audit-instructions')
+      expect(await buttons(pane)).not.toContain('vero-memo-audit-notes')
+      world.folders = { ...FOLDERS }
+      await press($, 'vero-memo-reload')
+      await filter($, 'nothing like it')
+      expect(await buttons(pane)).toContain('vero-memo-audit-notes')
+    })
+
+    test('an audit with a draft in the box: the question first; Cancel keeps it, Replace fills', async ($, on) => {
+      const seen = fakeWorld(on, { draft: 'my half-typed prompt' })
+      await start($, surface)
+      const pane = await opened($, surface)
+      await press($, ALPHA)
+      await press($, 'vero-memo-update')
+      await press($, 'vero-memo-audit-instructions')
+      expect(seen.filled).toEqual([])
+      // one question at a time: the note's own gave way
+      expect((await texts(pane)).filter(t => t === 'Replace your draft?').length).toBe(1)
+      await press($, 'vero-memo-audit-cancel')
+      expect(seen.filled).toEqual([])
+      expect(await buttons(pane)).toContain('vero-memo-audit-instructions')
+      await press($, 'vero-memo-audit-instructions')
+      await press($, 'vero-memo-audit-replace')
+      expect(seen.filled).toEqual(['/claude-api prompt-audit'])
+      expect(seen.closed).toEqual(['vero-memo'])
+    })
+
     test('a box that refuses the fill: a toast, and the pane stays open', async ($, on) => {
       const seen = fakeWorld(on, { cannotFill: true })
       await start($, surface)

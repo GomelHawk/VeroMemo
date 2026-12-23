@@ -178,6 +178,15 @@ and `REPLACE_QUESTION` with Replace / Cancel (`vero-memo-replace`, `vero-memo-ca
 refused fill toasts `fillRefusedToast()` and the pane stays; a filled box closes the pane
 (`$.ui.close`), so the prompt has the keys at once.
 
+**The two audits.** Under **â†» reload**, one per line: **ask Claude to audit instructions**
+(`vero-memo-audit-instructions`) and, when the auto-memory group has a note (the filter
+aside), **ask Claude to audit memory notes** (`vero-memo-audit-notes`). `askAudit()` puts
+the fixed text of `AUDIT_FILL` (`notes.ts`; no name or path in it) into the box:
+`/claude-api prompt-audit`, a skill that ships with Claude Code and audits the working
+directory only unless the request names more, or a plain request to review the notes. A
+draft is asked about in the buttons' place (`pane.confirmingAudit`,
+`vero-memo-audit-replace`, `vero-memo-audit-cancel`); one question shows at a time.
+
 **The index check.** `indexLinks()` takes from MEMORY.md every `](name.md)` naming a plain
 file in its own folder (no separator, no `..`, no scheme, no dot-file); the names are only
 compared, never opened. `indexIssues()`: a linked name not in the folder listing is a dim
@@ -193,7 +202,7 @@ again, and the render's `.catch` draws one dim line (`TOAST.unreadable`) and **â
 under it.
 
 **State.** `view` is the source check's; `pane` holds `filter`, `expanded`, `isFull`,
-`confirming` and `loads` (types/index.d.ts). `session.end` (a `/clear`) resets the pane
+`confirming`, `confirmingAudit` and `loads` (types/index.d.ts). `session.end` (a `/clear`) resets the pane
 to `EMPTY_PANE` with `loads` bumped and drops the module cache, so an open pane shows the
 new conversation's memory files. `session.start`, `turn.start` and `session.end` fail
 quiet, each step on its own; `turn.start` writes `view` only when it changed. A stopped copy's hooks pass

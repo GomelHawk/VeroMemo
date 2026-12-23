@@ -32,6 +32,8 @@ a note.
   or text.
 - **Ask, don't edit.** Two buttons write a request into your prompt box: *ask Claude to
   update* or *ask Claude to remove*. You finish or send it, and approve what Claude does.
+- **Audit it all.** Two more buttons, at the bottom, ask Claude to look for outdated or
+  contradictory instructions, or to review the auto-memory notes.
 - **Spots a messy index.** A note missing from the auto-memory index, or an index line
   pointing at a file that is gone, is marked with `!`.
 - **Changes nothing itself.** VeroMemo only reads. It writes no file and keeps no data.
@@ -120,6 +122,9 @@ The index MEMORY.md (0.2k) is always loaded; the notes are read when Claude need
   ! no line for it in MEMORY.md
 
 [ ↻ reload ]
+
+[ ask Claude to audit instructions ]
+[ ask Claude to audit memory notes ]
 ```
 
 **What is listed.** The memory files this conversation carries, grouped as Claude Code
@@ -168,6 +173,14 @@ not, as a ligature or in full-width letters (two CLAUDE.md files of the project 
 hidden, or a link named like a note in its folder): the request could not tell them apart.
 This is checked again when you press the button, against the files as they are then. The
 index MEMORY.md itself never offers one.
+
+**The audit buttons.** At the bottom of the pane, under **↻ reload**. They work the same
+way: the text goes into your prompt box, and nothing happens until you send it.
+
+| Button | Puts into the prompt box |
+| :-- | :-- |
+| **ask Claude to audit instructions** | `/claude-api prompt-audit` - Claude Code's own check of the project's CLAUDE.md files, rules, skills and prompts for outdated or contradictory text; it reports and proposes changes. It covers the project folder only, unless you add another file, such as `~/.claude/CLAUDE.md`, before you send it |
+| **ask Claude to audit memory notes** | `Review the auto-memory notes for this project: find outdated, duplicate or contradictory ones, and notes missing from MEMORY.md. Show me the list and change nothing until I approve.` - shown only when there are notes |
 
 **The `!` marks.** Under a note that has no line in MEMORY.md, and under an index line
 whose file does not exist. Ask Claude to tidy the index, or leave it.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 - 2026-12-23
+
+### New
+
+- **ask Claude to audit instructions**, at the bottom of the pane, writes
+  `/claude-api prompt-audit` into the prompt box: Claude Code's own check of the project's
+  CLAUDE.md files, rules, skills and prompts for outdated or contradictory text. It covers
+  the project folder only, unless you add another file before you send it.
+- **ask Claude to audit memory notes**, under it, writes a request to review the
+  auto-memory notes: outdated, duplicate or contradictory ones, and notes missing from
+  MEMORY.md. It shows only when there are notes.
+- Both work like the other buttons: nothing happens until you send the request, and a
+  draft in the prompt box is asked about first.
+
 ## 1.0.0 - 2026-12-02
 
 ### New

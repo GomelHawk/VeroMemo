@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Pane, View } from '../types'
 import { NO_REQUEST, memoOf } from './memo'
 import type { Memo, Row } from './memo'
-import { ISSUE, bodyLine, hasTwin, isAmbiguous, linesOf, matches, removeFill, updateFill } from './notes'
+import { AUDIT_FILL, ISSUE, bodyLine, hasTwin, isAmbiguous, linesOf, matches, removeFill, updateFill } from './notes'
 import { READ_CAP, pressedNow, readMemory } from './reader'
 import {
   MOVE_LABELS,
@@ -165,7 +165,7 @@ function memoFor($: EngineInterface, loads: number): Promise<Memo> {
 }
 
 // Read again: the next drawing reads the files.
-const reload = ($: EngineInterface) => update($, pane, cur => ({ ...cur, confirming: undefined, loads: cur.loads + 1 }))
+const reload = ($: EngineInterface) => update($, pane, cur => ({ ...cur, confirming: undefined, confirmingAudit: undefined, loads: cur.loads + 1 }))
 
 async function openPane($: EngineInterface) {
   await update($, pane, cur => ({ filter: '', loads: cur.loads + 1 }))
@@ -196,11 +196,29 @@ async function ask($: EngineInterface, asked: Asked, wasShown: boolean, isConfir
   if (!isConfirmed) {
     const box = await $.prompt.read()
     if (box.text.trim() !== '' && box.text !== text) {
-      await update($, pane, cur => ({ ...cur, confirming: asked }))
+      await update($, pane, cur => ({ ...cur, confirming: asked, confirmingAudit: undefined }))
       return
     }
   }
   await update($, pane, cur => ({ ...cur, confirming: undefined }))
+  await fillAndClose($, text)
+}
+
+// Puts an audit's fixed text into the prompt box, a draft asked about first as in `ask()`.
+async function askAudit($: EngineInterface, what: keyof typeof AUDIT_FILL, isConfirmed = false) {
+  const text = AUDIT_FILL[what]
+  if (!isConfirmed) {
+    const box = await $.prompt.read()
+    if (box.text.trim() !== '' && box.text !== text) {
+      await update($, pane, cur => ({ ...cur, confirming: undefined, confirmingAudit: what }))
+      return
+    }
+  }
+  await update($, pane, cur => ({ ...cur, confirmingAudit: undefined }))
+  await fillAndClose($, text)
+}
+
+async function fillAndClose($: EngineInterface, text: string) {
   const filled = await $.prompt.fill({ text, mode: 'replace' })
   if (!filled.isFilled) {
     $.ui.toast(fillRefusedToast(DISPLAY))
@@ -218,8 +236,8 @@ function statusText(): string {
     '',
     'The pane lists the memory files this conversation carries (CLAUDE.md files, rules, the auto-memory ' +
       'index MEMORY.md) with their size in tokens, and the auto-memory notes Claude reads when it needs them. ' +
-      'Press a row to read it. **ask Claude to update** and **ask Claude to remove** only write a request into ' +
-      'your prompt box: nothing changes until you send it and approve what Claude does. VeroMemo itself ' +
+      'Press a row to read it. **ask Claude to update**, **ask Claude to remove** and the two **audit** buttons ' +
+      'only write a request into your prompt box: nothing changes until you send it and approve what Claude does. VeroMemo itself ' +
       'changes no file. Esc closes the pane.',
   ].join('\n')
 }
@@ -473,6 +491,32 @@ export const register: Register = on => {
             ↻ reload
           </Button>
         </Box>
+        {p.confirmingAudit !== undefined ? (
+          <Box flexDirection="row" gap={1} marginTop={1}>
+            <Text>{REPLACE_QUESTION}</Text>
+            <Button key={`${KEY}audit-replace`} variant="primary" onPress={pressed($, () => askAudit($, p.confirmingAudit!, true))}>
+              {REPLACE_YES}
+            </Button>
+            <Button key={`${KEY}audit-cancel`} onPress={pressed($, () => update($, pane, cur => ({ ...cur, confirmingAudit: undefined })))}>
+              {REPLACE_NO}
+            </Button>
+          </Box>
+        ) : (
+          <Box flexDirection="column" marginTop={1}>
+            <Box>
+              <Button key={`${KEY}audit-instructions`} onPress={pressed($, () => askAudit($, 'instructions'))}>
+                ask Claude to audit instructions
+              </Button>
+            </Box>
+            {memo.groups.some(g => g.label === 'AutoMem' && g.rows.length > 0) && (
+              <Box>
+                <Button key={`${KEY}audit-notes`} onPress={pressed($, () => askAudit($, 'notes'))}>
+                  ask Claude to audit memory notes
+                </Button>
+              </Box>
+            )}
+          </Box>
+        )}
       </Box>
     )
   }).catch(($, e) => {

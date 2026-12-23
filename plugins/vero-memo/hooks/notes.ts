@@ -337,6 +337,14 @@ const whereOf = (t: Target, showsPaths: boolean) =>
 export const updateFill = (t: Target, showsPaths: boolean) => `Update the memory ${t.group !== undefined ? 'file' : 'note'} "${t.name}"${whereOf(t, showsPaths)}: `
 export const removeFill = (t: Target, showsPaths: boolean) => `Remove the memory note "${t.name}"${whereOf(t, showsPaths)} and its line in MEMORY.md.`
 
+// What the two audit buttons put into the box: fixed texts, with no name or path in them.
+export const AUDIT_FILL = {
+  instructions: '/claude-api prompt-audit',
+  notes:
+    'Review the auto-memory notes for this project: find outdated, duplicate or contradictory ones, ' +
+    'and notes missing from MEMORY.md. Show me the list and change nothing until I approve.',
+}
+
 // Two names a person reads as one: compatibility-normalised (NFKC: composed and decomposed
 // accents, ligatures, full-width letters) and in any case, folded in full: lower, upper
 // and lower again joins final and other sigma, ß and ss (ẞ too), dotless ı and i, and
